@@ -271,3 +271,20 @@ body {
     opacity: 0.8;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animated-word {
+    opacity: 1;
+    transform: none;
+  }
+
+  .indicator-line.active {
+    animation: none;
+    height: 16px;
+  }
+
+  .three-body,
+  .three-body__dot::after {
+    animation: none !important;
+  }
+}

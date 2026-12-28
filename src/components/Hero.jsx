@@ -6,11 +6,13 @@ import { useEffect, useRef, useState } from "react";
 
 import Button from "./Button";
 import VideoPreview from "./VideoPreview";
+import { prefersReducedMotion } from "../motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Hero = () => {
   const [currentIndex, setCurrentIndex] = useState(1);
+  const [backgroundIndex, setBackgroundIndex] = useState(1);
   const [hasClicked, setHasClicked] = useState(false);
 
   const [loading, setLoading] = useState(true);
@@ -18,6 +20,8 @@ const Hero = () => {
 
   const totalVideos = 4;
   const nextVdRef = useRef(null);
+  const isGrowing = useRef(false);
+  const isPressWaiting = useRef(false);
 
   const handleVideoLoad = () => {
     setLoadedVideos((prev) => prev + 1);
@@ -30,14 +34,53 @@ const Hero = () => {
   }, [loadedVideos]);
 
   const handleMiniVdClick = () => {
+    // A press during the growth is kept and played right after it.
+    if (isGrowing.current) {
+      isPressWaiting.current = true;
+      return;
+    }
+
+    isGrowing.current = true;
     setHasClicked(true);
 
     setCurrentIndex((prevIndex) => (prevIndex % totalVideos) + 1);
   };
 
+  // The background takes the new film only once the grown one covers it.
+  const handleBackgroundLoad = (event) => {
+    handleVideoLoad();
+
+    if (isGrowing.current) {
+      event.target.currentTime = nextVdRef.current.currentTime;
+    }
+  };
+
+  const handleBackgroundSeeked = () => {
+    // A looping film also seeks, back to its start, while the next one grows.
+    if (!isGrowing.current || backgroundIndex !== currentIndex) return;
+
+    isGrowing.current = false;
+
+    if (isPressWaiting.current) {
+      isPressWaiting.current = false;
+      handleMiniVdClick();
+    }
+  };
+
   useGSAP(
     () => {
-      if (hasClicked) {
+      if (hasClicked && prefersReducedMotion()) {
+        gsap.set("#next-video", {
+          visibility: "visible",
+          width: "100%",
+          height: "100%",
+        });
+        gsap.from("#next-video", {
+          opacity: 0,
+          duration: 0.4,
+          onComplete: () => setBackgroundIndex(currentIndex),
+        });
+      } else if (hasClicked) {
         gsap.set("#next-video", { visibility: "visible" });
         gsap.to("#next-video", {
           transformOrigin: "center center",
@@ -47,6 +90,7 @@ const Hero = () => {
           duration: 1,
           ease: "power1.inOut",
           onStart: () => nextVdRef.current.play(),
+          onComplete: () => setBackgroundIndex(currentIndex),
         });
         gsap.from("#current-video", {
           transformOrigin: "center center",
@@ -63,6 +107,8 @@ const Hero = () => {
   );
 
   useGSAP(() => {
+    if (prefersReducedMotion()) return;
+
     gsap.set("#video-frame", {
       clipPath: "polygon(14% 0, 72% 0, 88% 90%, 0 95%)",
       borderRadius: "0% 0% 40% 10%",
@@ -75,7 +121,7 @@ const Hero = () => {
         trigger: "#video-frame",
         start: "center center",
         end: "bottom center",
-        scrub: true,
+        scrub: 1,
       },
     });
   });
@@ -129,14 +175,13 @@ const Hero = () => {
             onLoadedData={handleVideoLoad}
           />
           <video
-            src={getVideoSrc(
-              currentIndex === totalVideos - 1 ? 1 : currentIndex
-            )}
-            autoPlay
+            src={getVideoSrc(backgroundIndex)}
+            autoPlay={!prefersReducedMotion()}
             loop
             muted
             className="absolute left-0 top-0 size-full object-cover object-center"
-            onLoadedData={handleVideoLoad}
+            onLoadedData={handleBackgroundLoad}
+            onSeeked={handleBackgroundSeeked}
           />
         </div>
 

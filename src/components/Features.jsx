@@ -1,12 +1,14 @@
 import { useState, useRef } from "react";
 import { TiLocationArrow } from "react-icons/ti";
 
+import { prefersReducedMotion } from "../motion";
+
 export const BentoTilt = ({ children, className = "" }) => {
   const [transformStyle, setTransformStyle] = useState("");
   const itemRef = useRef(null);
 
   const handleMouseMove = (event) => {
-    if (!itemRef.current) return;
+    if (!itemRef.current || prefersReducedMotion()) return;
 
     const { left, top, width, height } =
       itemRef.current.getBoundingClientRect();
@@ -62,7 +64,7 @@ export const BentoCard = ({ src, title, description, isComingSoon }) => {
         src={src}
         loop
         muted
-        autoPlay
+        autoPlay={!prefersReducedMotion()}
         className="absolute left-0 top-0 size-full object-cover object-center"
       />
       <div className="relative z-10 flex size-full flex-col justify-between p-5 text-blue-50">
@@ -180,7 +182,7 @@ const Features = () => (
             src="videos/feature-5.mp4"
             loop
             muted
-            autoPlay
+            autoPlay={!prefersReducedMotion()}
             className="size-full object-cover object-center"
           />
         </BentoTilt>
