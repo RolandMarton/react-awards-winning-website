@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { TiLocationArrow } from "react-icons/ti";
 
-import { prefersReducedMotion } from "../motion";
+import { getFilmSrc, prefersReducedMotion } from "../motion";
 
 export const BentoTilt = ({ children, className = "" }) => {
   const [transformStyle, setTransformStyle] = useState("");
@@ -61,9 +61,10 @@ export const BentoCard = ({ src, title, description, isComingSoon }) => {
   return (
     <div className="relative size-full">
       <video
-        src={src}
+        src={getFilmSrc(src)}
         loop
         muted
+        playsInline
         autoPlay={!prefersReducedMotion()}
         className="absolute left-0 top-0 size-full object-cover object-center"
       />
@@ -179,9 +180,10 @@ const Features = () => (
 
         <BentoTilt className="bento-tilt_2">
           <video
-            src="videos/feature-5.mp4"
+            src={getFilmSrc("videos/feature-5.mp4")}
             loop
             muted
+            playsInline
             autoPlay={!prefersReducedMotion()}
             className="size-full object-cover object-center"
           />
