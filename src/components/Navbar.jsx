@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { TiLocationArrow } from "react-icons/ti";
 
 import Button from "./Button";
+import { prefersReducedMotion } from "../motion";
 
 const navItems = ["Nexus", "Vault", "Prologue", "About", "Contact"];
 
@@ -56,8 +57,9 @@ const Navbar = () => {
 
   useEffect(() => {
     gsap.to(navContainerRef.current, {
-      y: isNavVisible ? 0 : -100,
+      y: isNavVisible || prefersReducedMotion() ? 0 : -100,
       opacity: isNavVisible ? 1 : 0,
+      pointerEvents: isNavVisible ? "auto" : "none",
       duration: 0.2,
     });
   }, [isNavVisible]);

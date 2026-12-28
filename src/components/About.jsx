@@ -3,11 +3,14 @@ import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import AnimatedTitle from "./AnimatedTitle";
+import { prefersReducedMotion } from "../motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const About = () => {
   useGSAP(() => {
+    if (prefersReducedMotion()) return;
+
     const clipAnimation = gsap.timeline({
       scrollTrigger: {
         trigger: "#clip",
@@ -44,7 +47,7 @@ const About = () => {
         </div>
       </div>
 
-      <div className="h-dvh w-screen" id="clip">
+      <div className="relative h-dvh w-screen" id="clip">
         <div className="mask-clip-path about-image">
           <img
             src="img/about.webp"

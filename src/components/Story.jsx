@@ -3,6 +3,7 @@ import { useRef } from "react";
 
 import Button from "./Button";
 import AnimatedTitle from "./AnimatedTitle";
+import { prefersReducedMotion } from "../motion";
 
 const Story = () => {
   const frameRef = useRef(null);
@@ -11,7 +12,7 @@ const Story = () => {
     const { clientX, clientY } = e;
     const element = frameRef.current;
 
-    if (!element) return;
+    if (!element || prefersReducedMotion()) return;
 
     const rect = element.getBoundingClientRect();
     const xPos = clientX - rect.left;

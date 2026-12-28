@@ -1,6 +1,8 @@
 import { gsap } from "gsap";
 import { useState, useRef, useEffect } from "react";
 
+import { prefersReducedMotion } from "../motion";
+
 export const VideoPreview = ({ children }) => {
   const [isHovering, setIsHovering] = useState(false);
 
@@ -14,7 +16,7 @@ export const VideoPreview = ({ children }) => {
     const xOffset = clientX - (rect.left + rect.width / 2); // Calculate X offset
     const yOffset = clientY - (rect.top + rect.height / 2); // Calculate Y offset
 
-    if (isHovering) {
+    if (isHovering && !prefersReducedMotion()) {
       // Move the container slightly in the direction of the cursor
       gsap.to(sectionRef.current, {
         x: xOffset,
